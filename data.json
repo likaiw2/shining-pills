@@ -1,0 +1,13 @@
+{
+  "serviceUrl": "http://127.0.0.1:8000/transcribe",
+  "autoStartService": true,
+  "serviceLaunchCommand": "/Users/wanglikai/Codes/voice-asr-server/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8000",
+  "serviceWorkingDirectory": "/Users/wanglikai/Codes/voice-asr-server",
+  "audioFolder": "Voice Notes/Audio",
+  "transcriptFolder": "Voice Notes/Transcripts",
+  "filePrefix": "voice-note",
+  "recordingFormat": "wav",
+  "transcriptionTarget": "cursor",
+  "includeTimestamp": true,
+  "includeAudioLink": true
+}
