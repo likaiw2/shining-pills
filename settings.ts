@@ -1,52 +1,68 @@
-export type TranscriptionTarget = 'cursor' | 'new-note';
 export type RecordingFormat = 'auto' | 'wav' | 'webm' | 'm4a';
+export type TranscriptionRequestMode = 'auto' | 'path' | 'upload';
 
-export interface VoiceNoteSettings {
+export interface ShiningPillsSettings {
   serviceUrl: string;
+  transcriptionRequestMode: TranscriptionRequestMode;
   autoStartService: boolean;
   serviceLaunchCommand: string;
   serviceWorkingDirectory: string;
   serviceStartupTimeoutSeconds: number;
   audioFolder: string;
-  transcriptFolder: string;
   filePrefix: string;
   recordingFormat: RecordingFormat;
-  transcriptionTarget: TranscriptionTarget;
-  includeTimestamp: boolean;
-  includeAudioLink: boolean;
 }
 
-export const DEFAULT_SETTINGS: VoiceNoteSettings = {
+export const DEFAULT_SETTINGS: ShiningPillsSettings = {
   serviceUrl: 'http://127.0.0.1:8000/transcribe',
+  transcriptionRequestMode: 'auto',
   autoStartService: false,
   serviceLaunchCommand: '',
   serviceWorkingDirectory: '',
   serviceStartupTimeoutSeconds: 180,
-  audioFolder: 'Voice Notes/Audio',
-  transcriptFolder: 'Voice Notes/Transcripts',
-  filePrefix: 'voice-note',
+  audioFolder: 'Shining Pills/Audio',
+  filePrefix: 'shining-pills',
   recordingFormat: 'wav',
-  transcriptionTarget: 'cursor',
-  includeTimestamp: true,
-  includeAudioLink: true,
 };
 
-export function formatTranscriptionOutput(
-  text: string,
-  audioPath: string,
-  settings: VoiceNoteSettings,
-): string {
-  const lines: string[] = [];
+export function normalizeShiningPillsSettings(
+  data: Partial<ShiningPillsSettings> | null | undefined,
+): ShiningPillsSettings {
+  const merged = { ...DEFAULT_SETTINGS, ...(data ?? {}) };
+  const transcriptionRequestMode = isTranscriptionRequestMode(merged.transcriptionRequestMode)
+    ? merged.transcriptionRequestMode
+    : DEFAULT_SETTINGS.transcriptionRequestMode;
 
-  if (settings.includeTimestamp) {
-    lines.push(`> [!voice-note] ${new Date().toLocaleString()}`);
-  }
+  return {
+    serviceUrl: typeof merged.serviceUrl === 'string' ? merged.serviceUrl : DEFAULT_SETTINGS.serviceUrl,
+    transcriptionRequestMode,
+    autoStartService: Boolean(merged.autoStartService),
+    serviceLaunchCommand: typeof merged.serviceLaunchCommand === 'string'
+      ? merged.serviceLaunchCommand
+      : DEFAULT_SETTINGS.serviceLaunchCommand,
+    serviceWorkingDirectory: typeof merged.serviceWorkingDirectory === 'string'
+      ? merged.serviceWorkingDirectory
+      : DEFAULT_SETTINGS.serviceWorkingDirectory,
+    serviceStartupTimeoutSeconds: Number.isFinite(merged.serviceStartupTimeoutSeconds)
+      ? merged.serviceStartupTimeoutSeconds
+      : DEFAULT_SETTINGS.serviceStartupTimeoutSeconds,
+    audioFolder: typeof merged.audioFolder === 'string' && merged.audioFolder.trim().length > 0
+      ? merged.audioFolder.trim()
+      : DEFAULT_SETTINGS.audioFolder,
+    filePrefix: typeof merged.filePrefix === 'string' && merged.filePrefix.trim().length > 0
+      ? merged.filePrefix.trim()
+      : DEFAULT_SETTINGS.filePrefix,
+    recordingFormat: isRecordingFormat(merged.recordingFormat)
+      ? merged.recordingFormat
+      : DEFAULT_SETTINGS.recordingFormat,
+  };
+}
 
-  if (settings.includeAudioLink) {
-    lines.push(`![[${audioPath}]]`);
-  }
+function isTranscriptionRequestMode(value: unknown): value is TranscriptionRequestMode {
+  return value === 'auto' || value === 'path' || value === 'upload';
+}
 
-  lines.push(text.trim());
-  return `${lines.join('\n')}\n\n`;
+function isRecordingFormat(value: unknown): value is RecordingFormat {
+  return value === 'auto' || value === 'wav' || value === 'webm' || value === 'm4a';
 }
 

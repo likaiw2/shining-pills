@@ -25,6 +25,9 @@ interface RecorderFormat {
   extension: 'webm' | 'm4a';
 }
 
+const VISUALIZER_BAR_COUNT = 32;
+const VISUALIZER_IDLE_LEVEL = 0.035;
+
 const FORMATS: RecorderFormat[] = [
   { mimeType: 'audio/webm;codecs=opus', extension: 'webm' },
   { mimeType: 'audio/webm', extension: 'webm' },
@@ -155,7 +158,7 @@ function createAudioMonitor(stream: MediaStream): AudioMonitor {
   const AudioContextCtor = getAudioContextConstructor();
   if (!AudioContextCtor) {
     return {
-      getSnapshot: () => ({ level: 0, waveform: new Array(28).fill(0) }),
+      getSnapshot: () => ({ level: 0, waveform: new Array(VISUALIZER_BAR_COUNT).fill(VISUALIZER_IDLE_LEVEL) }),
       destroy: async () => undefined,
     };
   }
@@ -164,11 +167,13 @@ function createAudioMonitor(stream: MediaStream): AudioMonitor {
   const source = audioContext.createMediaStreamSource(stream);
   const analyser = audioContext.createAnalyser();
   analyser.fftSize = 1024;
-  analyser.smoothingTimeConstant = 0.82;
+  analyser.smoothingTimeConstant = 0.74;
   source.connect(analyser);
   void audioContext.resume().catch(() => undefined);
 
   const timeDomain = new Uint8Array(analyser.fftSize);
+  const smoothedWaveform = new Array(VISUALIZER_BAR_COUNT).fill(VISUALIZER_IDLE_LEVEL);
+  let smoothedLevel = 0;
   let destroyed = false;
 
   return {
@@ -176,7 +181,7 @@ function createAudioMonitor(stream: MediaStream): AudioMonitor {
       analyser.getByteTimeDomainData(timeDomain);
 
       let sumSquares = 0;
-      const waveform = new Array(28).fill(0);
+      const waveform = new Array(VISUALIZER_BAR_COUNT).fill(VISUALIZER_IDLE_LEVEL);
       const bucketSize = Math.max(1, Math.floor(timeDomain.length / waveform.length));
 
       for (let bucketIndex = 0; bucketIndex < waveform.length; bucketIndex += 1) {
@@ -194,9 +199,20 @@ function createAudioMonitor(stream: MediaStream): AudioMonitor {
       }
 
       const rms = Math.sqrt(sumSquares / timeDomain.length);
+      const nextLevel = Math.min(1, rms * 3.1);
+      smoothedLevel = Math.max(nextLevel, smoothedLevel * 0.78);
+
+      for (let index = 0; index < waveform.length; index += 1) {
+        const previous = smoothedWaveform[index] ?? VISUALIZER_IDLE_LEVEL;
+        const next = Math.max(VISUALIZER_IDLE_LEVEL, Math.min(1, waveform[index] ?? 0));
+        smoothedWaveform[index] = next > previous
+          ? previous * 0.32 + next * 0.68
+          : previous * 0.82 + next * 0.18;
+      }
+
       return {
-        level: Math.min(1, rms * 2.8),
-        waveform,
+        level: smoothedLevel,
+        waveform: [...smoothedWaveform],
       };
     },
     destroy: async () => {

@@ -1,11 +1,11 @@
 import { PluginSettingTab, Setting } from 'obsidian';
-import type VoiceNotePlugin from './main';
-import type { RecordingFormat } from './settings';
+import type ShiningPillsPlugin from './main';
+import { type RecordingFormat, type TranscriptionRequestMode } from './settings';
 
-export class VoiceNoteSettingTab extends PluginSettingTab {
-  plugin: VoiceNotePlugin;
+export class ShiningPillsSettingTab extends PluginSettingTab {
+  plugin: ShiningPillsPlugin;
 
-  constructor(plugin: VoiceNotePlugin) {
+  constructor(plugin: ShiningPillsPlugin) {
     super(plugin.app, plugin);
     this.plugin = plugin;
   }
@@ -13,16 +13,31 @@ export class VoiceNoteSettingTab extends PluginSettingTab {
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
-    containerEl.createEl('h2', { text: 'Voice Note 设置' });
+    containerEl.createEl('h2', { text: 'Shining Pills 设置' });
 
     new Setting(containerEl)
       .setName('本地转写服务地址')
-      .setDesc('例如：http://127.0.0.1:8000/transcribe')
+      .setDesc('例如：http://127.0.0.1:8000/transcribe。手机端请填写当前设备可访问的局域网或远程服务地址。')
       .addText((text) =>
         text.setPlaceholder('http://127.0.0.1:8000/transcribe').setValue(this.plugin.settings.serviceUrl).onChange(async (value) => {
           this.plugin.settings.serviceUrl = value.trim();
           await this.plugin.saveSettings();
         }),
+      );
+
+    new Setting(containerEl)
+      .setName('转写请求模式')
+      .setDesc('自动：桌面连接本机 localhost 服务时优先发送文件路径，其余情况改为上传音频；手机端建议使用“自动”或“上传音频”。')
+      .addDropdown((dropdown) =>
+        dropdown
+          .addOption('auto', '自动选择')
+          .addOption('path', '发送文件路径')
+          .addOption('upload', '上传音频二进制')
+          .setValue(this.plugin.settings.transcriptionRequestMode)
+          .onChange(async (value) => {
+            this.plugin.settings.transcriptionRequestMode = value as TranscriptionRequestMode;
+            await this.plugin.saveSettings();
+          }),
       );
 
     new Setting(containerEl)
@@ -37,7 +52,7 @@ export class VoiceNoteSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName('服务启动命令')
-      .setDesc('例如：python server.py，或 python -m uvicorn server:app --host 127.0.0.1 --port 8000')
+      .setDesc('例如：python server.py，或 python -m uvicorn server:app --host 127.0.0.1 --port 8000。仅桌面版自动启动时使用。')
       .addText((text) =>
         text
           .setPlaceholder('python -m uvicorn server:app --host 127.0.0.1 --port 8000')
@@ -71,20 +86,10 @@ export class VoiceNoteSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName('音频保存目录')
-      .setDesc('录音文件会保存到库中的这个目录。')
+      .setDesc('录音文件会保存到库中的这个目录；每次转写也会自动归档到这个目录下的 `transcription/YYYY-MM-DD/`。')
       .addText((text) =>
-        text.setPlaceholder('Voice Notes/Audio').setValue(this.plugin.settings.audioFolder).onChange(async (value) => {
+        text.setPlaceholder('Shining Pills/Audio').setValue(this.plugin.settings.audioFolder).onChange(async (value) => {
           this.plugin.settings.audioFolder = value.trim();
-          await this.plugin.saveSettings();
-        }),
-      );
-
-    new Setting(containerEl)
-      .setName('转写笔记目录')
-      .setDesc('当输出目标是“新笔记”时使用。')
-      .addText((text) =>
-        text.setPlaceholder('Voice Notes/Transcripts').setValue(this.plugin.settings.transcriptFolder).onChange(async (value) => {
-          this.plugin.settings.transcriptFolder = value.trim();
           await this.plugin.saveSettings();
         }),
       );
@@ -92,8 +97,8 @@ export class VoiceNoteSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName('文件名前缀')
       .addText((text) =>
-        text.setPlaceholder('voice-note').setValue(this.plugin.settings.filePrefix).onChange(async (value) => {
-          this.plugin.settings.filePrefix = value.trim() || 'voice-note';
+        text.setPlaceholder('shining-pills').setValue(this.plugin.settings.filePrefix).onChange(async (value) => {
+          this.plugin.settings.filePrefix = value.trim() || 'shining-pills';
           await this.plugin.saveSettings();
         }),
       );
@@ -115,35 +120,17 @@ export class VoiceNoteSettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
-      .setName('转写输出位置')
-      .addDropdown((dropdown) =>
-        dropdown
-          .addOption('cursor', '插入当前光标')
-          .addOption('new-note', '新建转写笔记')
-          .setValue(this.plugin.settings.transcriptionTarget)
-          .onChange(async (value) => {
-            this.plugin.settings.transcriptionTarget = value as 'cursor' | 'new-note';
-            await this.plugin.saveSettings();
-          }),
-      );
+      .setName('转写保存方式')
+      .setDesc('每次转写都会自动执行两步：1）归档到“音频保存目录/transcription/YYYY-MM-DD/”；2）把同一张 Shining Pills 卡片插入当前打开笔记的光标处。');
 
     new Setting(containerEl)
-      .setName('附带时间戳')
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.includeTimestamp).onChange(async (value) => {
-          this.plugin.settings.includeTimestamp = value;
-          await this.plugin.saveSettings();
-        }),
-      );
-
-    new Setting(containerEl)
-      .setName('插入音频内链')
-      .setDesc('会在转写文本上方插入 ![[path/to/audio.ext]]。')
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.includeAudioLink).onChange(async (value) => {
-          this.plugin.settings.includeAudioLink = value;
-          await this.plugin.saveSettings();
-        }),
+      .setName('最近转写')
+      .setDesc('查看 Audio/transcription 目录下最近归档的转写记录，并快速打开对应 Markdown。')
+      .addButton((button) =>
+        button
+          .setButtonText('打开最近转写')
+          .setCta()
+          .onClick(() => this.plugin.openRecentTranscriptionsModal()),
       );
   }
 }

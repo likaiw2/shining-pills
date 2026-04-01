@@ -1,10 +1,10 @@
 {
-  "id": "obsidian-voice-note",
-  "name": "Voice Note",
-  "version": "0.1.0",
+  "id": "shining-pills",
+  "name": "Shining Pills",
+  "version": "1.1.1",
   "minAppVersion": "1.5.0",
-  "description": "Record audio in Obsidian, save it to the vault, and send it to a local transcription service.",
-  "author": "likaiw2",
-  "isDesktopOnly": true
+  "description": "Record audio in Obsidian, save it to the vault, and send it to a transcription service.",
+  "author": "Kyoka",
+  "isDesktopOnly": false
 }
 

@@ -1,13 +1,17 @@
 {
   "serviceUrl": "http://127.0.0.1:8000/transcribe",
+  "transcriptionRequestMode": "auto",
   "autoStartService": true,
   "serviceLaunchCommand": "/Users/wanglikai/Codes/voice-asr-server/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8000",
   "serviceWorkingDirectory": "/Users/wanglikai/Codes/voice-asr-server",
-  "audioFolder": "Voice Notes/Audio",
-  "transcriptFolder": "Voice Notes/Transcripts",
-  "filePrefix": "voice-note",
+  "serviceStartupTimeoutSeconds": 180,
+  "audioFolder": "Shining Pills/Audio",
+  "transcriptFolder": "Shining Pills/Transcripts",
+  "filePrefix": "shining-pills",
   "recordingFormat": "wav",
   "transcriptionTarget": "cursor",
+  "includeStructuredDataBlock": true,
   "includeTimestamp": true,
-  "includeAudioLink": true
+  "includeAudioLink": true,
+  "transcriptionTemplate": "{{shiningPillsBlock}}"
 }

@@ -17,6 +17,7 @@ export class RecordingPanel extends Component {
   private headerEl!: HTMLElement;
   private timerEl!: HTMLElement;
   private statusEl!: HTMLElement;
+  private levelEl!: HTMLElement;
   private hintEl!: HTMLElement;
   private meterFillEl!: HTMLElement;
   private canvasEl!: HTMLCanvasElement;
@@ -38,9 +39,9 @@ export class RecordingPanel extends Component {
   }
 
   onload(): void {
-    this.rootEl = document.body.createDiv({ cls: 'voice-note-recording-panel' });
+    this.rootEl = document.body.createDiv({ cls: 'shining-pills-recording-panel' });
     this.rootEl.setAttr('role', 'dialog');
-    this.rootEl.setAttr('aria-label', 'Voice Note recording panel');
+    this.rootEl.setAttr('aria-label', 'Shining Pills recording panel');
     this.buildPanel();
     this.initializePosition();
     this.readThemeColors();
@@ -74,15 +75,15 @@ export class RecordingPanel extends Component {
   }
 
   private buildPanel(): void {
-    this.headerEl = this.rootEl.createDiv({ cls: 'voice-note-recording-panel__header' });
-    const titleWrapEl = this.headerEl.createDiv({ cls: 'voice-note-recording-panel__title-wrap' });
-    titleWrapEl.createSpan({ cls: 'voice-note-recording-panel__dot' });
-    titleWrapEl.createEl('strong', { text: 'Voice Note', cls: 'voice-note-recording-panel__title' });
+    this.headerEl = this.rootEl.createDiv({ cls: 'shining-pills-recording-panel__header' });
+    const titleWrapEl = this.headerEl.createDiv({ cls: 'shining-pills-recording-panel__title-wrap' });
+    titleWrapEl.createSpan({ cls: 'shining-pills-recording-panel__dot' });
+    titleWrapEl.createEl('strong', { text: 'Shining Pills', cls: 'shining-pills-recording-panel__title' });
 
     this.registerDomEvent(this.headerEl, 'pointerdown', (event) => this.onPointerDown(event));
 
     this.closeButtonEl = this.headerEl.createEl('button', {
-      cls: 'voice-note-recording-panel__icon-button',
+      cls: 'shining-pills-recording-panel__icon-button',
       attr: { 'aria-label': '取消录音', type: 'button' },
     });
     setIcon(this.closeButtonEl, 'x');
@@ -91,28 +92,33 @@ export class RecordingPanel extends Component {
       this.options.onCancelRecording();
     });
 
-    const bodyEl = this.rootEl.createDiv({ cls: 'voice-note-recording-panel__body' });
-    this.statusEl = bodyEl.createDiv({
+    const bodyEl = this.rootEl.createDiv({ cls: 'shining-pills-recording-panel__body' });
+    const statusRowEl = bodyEl.createDiv({ cls: 'shining-pills-recording-panel__status-row' });
+    this.statusEl = statusRowEl.createDiv({
       text: '正在录音…',
-      cls: 'voice-note-recording-panel__status',
+      cls: 'shining-pills-recording-panel__status',
+    });
+    this.levelEl = statusRowEl.createDiv({
+      text: '等待声音 · 0%',
+      cls: 'shining-pills-recording-panel__level',
     });
     this.timerEl = bodyEl.createDiv({
       text: '00:00',
-      cls: 'voice-note-recording-panel__timer',
+      cls: 'shining-pills-recording-panel__timer',
     });
 
-    this.canvasEl = bodyEl.createEl('canvas', { cls: 'voice-note-recording-panel__waveform' });
+    this.canvasEl = bodyEl.createEl('canvas', { cls: 'shining-pills-recording-panel__waveform' });
     this.configureCanvas();
 
-    const meterEl = bodyEl.createDiv({ cls: 'voice-note-recording-panel__meter' });
-    this.meterFillEl = meterEl.createDiv({ cls: 'voice-note-recording-panel__meter-fill' });
+    const meterEl = bodyEl.createDiv({ cls: 'shining-pills-recording-panel__meter' });
+    this.meterFillEl = meterEl.createDiv({ cls: 'shining-pills-recording-panel__meter-fill' });
 
     this.hintEl = bodyEl.createEl('p', {
-      text: '停止后会自动保存音频，并请求本地转写服务。',
-      cls: 'voice-note-recording-panel__hint',
+      text: '停止后会自动保存音频，并请求转写服务。',
+      cls: 'shining-pills-recording-panel__hint',
     });
 
-    const actionEl = this.rootEl.createDiv({ cls: 'voice-note-recording-panel__actions' });
+    const actionEl = this.rootEl.createDiv({ cls: 'shining-pills-recording-panel__actions' });
     this.stopButton = new ButtonComponent(actionEl)
       .setButtonText('停止并转写')
       .setCta()
@@ -137,6 +143,7 @@ export class RecordingPanel extends Component {
       const snapshot = this.options.getVisualizerSnapshot();
       this.timerEl?.setText(formatElapsed(Date.now() - this.startedAt));
       this.setMeterLevel(snapshot.level);
+      this.updateLevelFeedback(snapshot.level);
       this.drawVisualizer(snapshot);
       this.animationFrameId = window.requestAnimationFrame(render);
     };
@@ -151,8 +158,8 @@ export class RecordingPanel extends Component {
   }
 
   private configureCanvas(): void {
-    const width = 280;
-    const height = 72;
+    const width = 312;
+    const height = 84;
     const ratio = window.devicePixelRatio || 1;
     this.canvasEl.width = width * ratio;
     this.canvasEl.height = height * ratio;
@@ -173,28 +180,58 @@ export class RecordingPanel extends Component {
     this.meterFillEl?.style.setProperty('width', `${Math.round(Math.min(1, Math.max(0, level)) * 100)}%`);
   }
 
+  private updateLevelFeedback(level: number): void {
+    const percentage = Math.round(Math.min(1, Math.max(0, level)) * 100);
+    const label = percentage < 8
+      ? '等待声音'
+      : percentage < 22
+        ? '输入较低'
+        : percentage < 58
+          ? '输入稳定'
+          : '输入很强';
+    this.levelEl?.setText(`${label} · ${percentage}%`);
+  }
+
   private drawVisualizer(snapshot: AudioVisualizerSnapshot): void {
     const ctx = this.canvasContext;
     if (!ctx) return;
 
-    const width = 280;
-    const height = 72;
+    const width = 312;
+    const height = 84;
     ctx.clearRect(0, 0, width, height);
 
+    ctx.save();
     ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-    ctx.fillRect(0, 0, width, height);
+    fillRoundedRect(ctx, 0, 0, width, height, 12);
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = this.accentColor;
+    ctx.globalAlpha = 0.16;
+    ctx.beginPath();
+    ctx.moveTo(0, height / 2);
+    ctx.lineTo(width, height / 2);
+    ctx.stroke();
+    ctx.restore();
 
     const bars = snapshot.waveform;
-    const gap = 4;
+    const gap = 3;
     const barWidth = (width - gap * (bars.length - 1)) / bars.length;
+    const center = (bars.length - 1) / 2;
 
     for (let index = 0; index < bars.length; index += 1) {
-      const amplitude = Math.min(1, Math.max(0.06, bars[index] ?? 0));
-      const barHeight = Math.max(6, amplitude * (height - 8));
+      const amplitude = Math.min(1, Math.max(0.05, bars[index] ?? 0));
+      const distanceFromCenter = Math.abs(index - center) / Math.max(1, center);
+      const focusBoost = 1 + (1 - distanceFromCenter) * 0.18;
+      const barHeight = Math.max(8, Math.pow(amplitude, 0.88) * (height - 14) * focusBoost);
       const x = index * (barWidth + gap);
       const y = (height - barHeight) / 2;
-      ctx.fillStyle = index % 6 === 0 ? this.recordColor : this.accentColor;
-      ctx.fillRect(x, y, barWidth, barHeight);
+
+      ctx.save();
+      ctx.fillStyle = amplitude > 0.72 || index % 8 === 0 ? this.recordColor : this.accentColor;
+      ctx.globalAlpha = 0.22 + amplitude * 0.72;
+      fillRoundedRect(ctx, x, y, barWidth, barHeight, Math.min(4, barWidth / 2));
+      ctx.restore();
     }
   }
 
@@ -263,4 +300,23 @@ function formatElapsed(milliseconds: number): string {
   }
 
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function fillRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+): void {
+  const safeRadius = Math.max(0, Math.min(radius, width / 2, height / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + safeRadius, y);
+  ctx.arcTo(x + width, y, x + width, y + height, safeRadius);
+  ctx.arcTo(x + width, y + height, x, y + height, safeRadius);
+  ctx.arcTo(x, y + height, x, y, safeRadius);
+  ctx.arcTo(x, y, x + width, y, safeRadius);
+  ctx.closePath();
+  ctx.fill();
 }

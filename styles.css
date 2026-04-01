@@ -1,34 +1,34 @@
-.voice-note-status-bar {
+.shining-pills-status-bar {
   transition: color 120ms ease;
   white-space: nowrap;
 }
 
-.voice-note-status-bar.is-clickable {
+.shining-pills-status-bar.is-clickable {
   cursor: pointer;
   user-select: none;
 }
 
-.voice-note-status-bar.is-clickable:hover {
+.shining-pills-status-bar.is-clickable:hover {
   color: var(--text-normal);
 }
 
-.voice-note-status-bar.is-recording {
+.shining-pills-status-bar.is-recording {
   color: var(--color-red);
 }
 
-.voice-note-status-bar.is-backend-ready:not(.is-recording) {
+.shining-pills-status-bar.is-backend-ready:not(.is-recording) {
   color: var(--color-green);
 }
 
-.voice-note-status-bar.is-backend-busy:not(.is-recording) {
+.shining-pills-status-bar.is-backend-busy:not(.is-recording) {
   color: var(--interactive-accent);
 }
 
-.voice-note-status-bar.is-backend-error:not(.is-recording) {
+.shining-pills-status-bar.is-backend-error:not(.is-recording) {
   color: var(--color-orange);
 }
 
-.voice-note-recording-panel {
+.shining-pills-recording-panel {
   position: fixed;
   right: 24px;
   bottom: 24px;
@@ -45,7 +45,7 @@
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
 }
 
-.voice-note-recording-panel__header {
+.shining-pills-recording-panel__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -54,30 +54,30 @@
   user-select: none;
 }
 
-.voice-note-recording-panel__header.is-dragging {
+.shining-pills-recording-panel__header.is-dragging {
   cursor: grabbing;
 }
 
-.voice-note-recording-panel__title-wrap {
+.shining-pills-recording-panel__title-wrap {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.voice-note-recording-panel__dot {
+.shining-pills-recording-panel__dot {
   width: 10px;
   height: 10px;
   border-radius: 999px;
   background: var(--color-red);
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-red) 45%, transparent);
-  animation: voice-note-recording-pulse 1.4s infinite;
+  animation: shining-pills-recording-pulse 1.4s infinite;
 }
 
-.voice-note-recording-panel__title {
+.shining-pills-recording-panel__title {
   font-size: var(--font-ui-medium);
 }
 
-.voice-note-recording-panel__icon-button {
+.shining-pills-recording-panel__icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -90,32 +90,48 @@
   cursor: pointer;
 }
 
-.voice-note-recording-panel__icon-button:hover:not(:disabled) {
+.shining-pills-recording-panel__icon-button:hover:not(:disabled) {
   color: var(--text-normal);
   background: var(--background-modifier-hover);
 }
 
-.voice-note-recording-panel__icon-button:disabled {
+.shining-pills-recording-panel__icon-button:disabled {
   cursor: default;
   opacity: 0.5;
 }
 
-.voice-note-recording-panel.is-dragging {
+.shining-pills-recording-panel.is-dragging {
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.34);
 }
 
-.voice-note-recording-panel__body {
+.shining-pills-recording-panel__body {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.voice-note-recording-panel__status {
+.shining-pills-recording-panel__status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shining-pills-recording-panel__status {
   font-size: var(--font-ui-medium);
   font-weight: 600;
 }
 
-.voice-note-recording-panel__timer {
+.shining-pills-recording-panel__level {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  background: var(--background-modifier-hover);
+  white-space: nowrap;
+}
+
+.shining-pills-recording-panel__timer {
   font-size: 28px;
   line-height: 1;
   font-weight: 700;
@@ -123,21 +139,21 @@
   color: var(--color-red);
 }
 
-.voice-note-recording-panel__waveform {
+.shining-pills-recording-panel__waveform {
   display: block;
   width: 100%;
   border-radius: 12px;
   overflow: hidden;
 }
 
-.voice-note-recording-panel__meter {
+.shining-pills-recording-panel__meter {
   height: 8px;
   overflow: hidden;
   border-radius: 999px;
   background: var(--background-modifier-border);
 }
 
-.voice-note-recording-panel__meter-fill {
+.shining-pills-recording-panel__meter-fill {
   height: 100%;
   width: 0;
   border-radius: inherit;
@@ -145,24 +161,24 @@
   transition: width 80ms linear;
 }
 
-.voice-note-recording-panel__hint {
+.shining-pills-recording-panel__hint {
   margin: 0;
   color: var(--text-muted);
   font-size: var(--font-ui-small);
 }
 
-.voice-note-recording-panel__actions {
+.shining-pills-recording-panel__actions {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
 }
 
-.voice-note-recording-panel.is-processing .voice-note-recording-panel__dot {
+.shining-pills-recording-panel.is-processing .shining-pills-recording-panel__dot {
   animation: none;
   opacity: 0.7;
 }
 
-@keyframes voice-note-recording-pulse {
+@keyframes shining-pills-recording-pulse {
   0% {
     transform: scale(0.95);
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-red) 38%, transparent);
@@ -175,5 +191,180 @@
     transform: scale(0.95);
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-red) 0%, transparent);
   }
+}
+
+.shining-pills-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--background-secondary) 72%, transparent);
+}
+
+.shining-pills-card--error {
+  color: var(--text-error);
+}
+
+.shining-pills-card__header,
+.shining-pills-card__title-wrap,
+.shining-pills-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shining-pills-card__header {
+  justify-content: space-between;
+}
+
+.shining-pills-card__meta {
+  flex-wrap: wrap;
+}
+
+.shining-pills-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: var(--text-on-accent);
+  background: var(--interactive-accent);
+}
+
+.shining-pills-card__title {
+  font-weight: 700;
+}
+
+.shining-pills-card__chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  background: var(--background-modifier-hover);
+}
+
+.shining-pills-card__audio {
+  width: 100%;
+}
+
+.shining-pills-card__warning {
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--text-warning);
+  background: color-mix(in srgb, var(--color-orange) 12%, transparent);
+}
+
+.shining-pills-card__transcript {
+  margin: 0;
+  padding: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border-radius: 12px;
+  font-size: var(--font-text-size);
+  background: var(--background-primary);
+}
+
+.shining-pills-card__button {
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 12px;
+  color: var(--text-on-accent);
+  background: var(--interactive-accent);
+  cursor: pointer;
+}
+
+.shining-pills-card__button:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.shining-pills-card__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.shining-pills-recent-modal__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.shining-pills-recent-modal__hint {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.shining-pills-recent-modal__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shining-pills-recent-modal__item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--background-secondary) 70%, transparent);
+}
+
+.shining-pills-recent-modal__info {
+  min-width: 0;
+  flex: 1;
+}
+
+.shining-pills-recent-modal__item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.shining-pills-recent-modal__title {
+  font-weight: 700;
+}
+
+.shining-pills-recent-modal__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.shining-pills-recent-modal__chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  background: var(--background-modifier-hover);
+}
+
+.shining-pills-recent-modal__path,
+.shining-pills-recent-modal__preview,
+.shining-pills-recent-modal__empty {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.shining-pills-recent-modal__path,
+.shining-pills-recent-modal__preview {
+  word-break: break-word;
+}
+
+.shining-pills-recent-modal__path {
+  margin-bottom: 6px;
+}
+
+.shining-pills-recent-modal__open,
+.shining-pills-recent-modal__refresh {
+  flex-shrink: 0;
 }
 
