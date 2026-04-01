@@ -2,6 +2,7 @@
   "name": "shining-pills",
   "version": "1.1.1",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "node esbuild.config.mjs production",
